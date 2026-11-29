@@ -436,10 +436,12 @@ uninstall_xray() {
   elif command -v service >/dev/null 2>&1; then
     service xray stop >/dev/null 2>&1 || true
   fi
-  rm -rf /usr/local/etc/xray
+  rm -rf /usr/local/etc/xray /usr/local/share/xray
   rm -f /usr/local/bin/xray /usr/local/bin/xray-geodata /usr/local/bin/xray-shortcuts
   rm -f /etc/systemd/system/xray.service /etc/systemd/system/xray@.service
+  rm -rf /etc/systemd/system/xray.service.d /etc/systemd/system/xray@.service.d
   rm -f /etc/systemd/system/multi-user.target.wants/xray.service
+  rm -f /etc/systemd/system/multi-user.target.wants/xray@.service
   systemctl daemon-reload >/dev/null 2>&1 || true
   log "Xray 节点已卸载。"
 }
