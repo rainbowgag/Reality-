@@ -13,6 +13,7 @@ curl -fsSL https://raw.githubusercontent.com/rainbowgag/Reality-/master/reality.
 - 节点名称（默认使用服务器公网 IP）
 - SNI 域名（默认根据服务器 IP 所属国家自动选择，仍可手动输入）
 - 端口（默认 `443`）
+- Xray 内核版本（默认 `v1.8.23`，客户端兼容性最好；可选最新版，但需客户端内核更新到最新）
 
 UUID、Reality 公私钥、Short ID、Fingerprint 等参数每次创建都会随机生成。
 
@@ -69,9 +70,9 @@ ry
 - 若 443 端口被其他服务占用，脚本会提示确认，请根据实际情况选择。
 - Reality 目标站点和端口为 `${SNI}:443`，请保持服务器能正常访问该目标。
 
-## 推荐 VPS 商家
+## 家宽 VPS 推荐购买
 
-如需购买适合部署的 VPS，推荐使用 [莱卡云](https://www.lcayun.com/aff/MWLOCMDA)。
+如需购买适合部署的家宽 VPS，推荐使用 [莱卡云](https://www.lcayun.com/aff/MWLOCMDA)。
 
 ## 免责声明
 

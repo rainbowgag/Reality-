@@ -14,6 +14,7 @@ META_DIR="/usr/local/etc/reality"
 META_FILE="${META_DIR}/node.conf"
 MANAGE_SCRIPT="/usr/local/bin/reality-manage.sh"
 RY_BIN="/usr/local/bin/ry"
+XRAY_DEFAULT_VERSION="v1.8.23"
 
 log()  { printf '\033[1;32m[信息]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[警告]\033[0m %s\n' "$*"; }
@@ -203,18 +204,22 @@ make_server_names() {
 }
 
 install_xray() {
-  if command -v xray >/dev/null 2>&1; then
-    log "已检测到 Xray 内核，跳过安装。"
-    return 0
+  local version="$1"
+  if [ -n "$version" ] && [ "$version" != "latest" ]; then
+    log "正在安装 Xray 内核 ${version}（客户端兼容性优先）..."
+  else
+    log "正在安装 Xray 内核最新版..."
   fi
-
-  log "正在安装 Xray 内核..."
   local installer="/tmp/xray-install.sh"
   if ! fetch_url "https://raw.githubusercontent.com/XTLS/Xray-install/main/install-release.sh" > "$installer"; then
     err "下载 Xray 安装脚本失败，请检查网络。"
     exit 1
   fi
-  bash "$installer" install
+  if [ -n "$version" ] && [ "$version" != "latest" ]; then
+    bash "$installer" install --version "$version" --force
+  else
+    bash "$installer" install --force
+  fi
   rm -f "$installer"
 
   if ! command -v xray >/dev/null 2>&1; then
@@ -250,6 +255,9 @@ generate_random() {
   local keys
   keys="$(xray x25519 2>/dev/null || true)"
   PRIVATE_KEY="$(printf '%s\n' "$keys" | sed -nE 's/^PrivateKey:[[:space:]]*//p' | head -n1)"
+  if [ -z "$PRIVATE_KEY" ]; then
+    PRIVATE_KEY="$(printf '%s\n' "$keys" | sed -nE 's/^Private key:[[:space:]]*//p' | head -n1)"
+  fi
   PUBLIC_KEY="$(printf '%s\n' "$keys" | sed -nE 's/^Password \(PublicKey\):[[:space:]]*//p' | head -n1)"
   if [ -z "$PUBLIC_KEY" ]; then
     PUBLIC_KEY="$(printf '%s\n' "$keys" | sed -nE 's/^PublicKey:[[:space:]]*//p' | head -n1)"
@@ -514,7 +522,26 @@ do_install() {
   need_root
   log "开始安装 VLESS + Reality 节点（Xray 内核）..."
 
-  install_xray
+  local xray_ver_choice xray_version
+  echo
+  echo "请选择 Xray 内核版本："
+  echo " 1) ${XRAY_DEFAULT_VERSION}（默认，客户端兼容性最好）"
+  echo " 2) 最新版（需要将客户端内核更新到最新）"
+  read -rp "请输入 [1-2]：" xray_ver_choice
+  xray_ver_choice="${xray_ver_choice:-1}"
+  while ! [[ "$xray_ver_choice" =~ ^[12]$ ]]; do
+    warn "输入无效，请输入 1 或 2。"
+    read -rp "请输入 [1-2]：" xray_ver_choice
+    xray_ver_choice="${xray_ver_choice:-1}"
+  done
+
+  if [ "$xray_ver_choice" = "1" ]; then
+    xray_version="${XRAY_DEFAULT_VERSION}"
+  else
+    xray_version="latest"
+  fi
+
+  install_xray "$xray_version"
 
   local default_ip
   default_ip="$(get_public_ip)"
