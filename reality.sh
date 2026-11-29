@@ -268,7 +268,7 @@ generate_random() {
     SHORT_ID="$(head -c4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   fi
 
-  local fps=(chrome firefox safari edge android ios)
+  local fps=(chrome firefox safari edge)
   FINGERPRINT="${fps[$((RANDOM % ${#fps[@]}))]}"
 }
 
