@@ -17,6 +17,8 @@ curl -fsSL https://raw.githubusercontent.com/rainbowgag/Reality-/master/reality.
 
 UUID、Reality 公私钥、Short ID、Fingerprint 等参数每次创建都会随机生成。
 
+脚本默认自动开启 BBR 加速；若当前内核支持 BBR 会直接生效，不支持时会提示并跳过。
+
 ## 默认 SNI 自动选择规则
 
 脚本会检测服务器公网 IP 的归属国家/地区，并从对应国家的候选小众域名中，自动选择 TCP 443 延迟最低的域名作为默认 SNI。

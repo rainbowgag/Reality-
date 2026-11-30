@@ -229,6 +229,32 @@ install_xray() {
   log "Xray 内核安装完成。"
 }
 
+enable_bbr() {
+  local cur
+  cur="$(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null || true)"
+  if [ "$cur" = "bbr" ]; then
+    log "BBR 加速已开启，无需重复设置。"
+    return 0
+  fi
+
+  if ! grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2>/dev/null; then
+    modprobe tcp_bbr >/dev/null 2>&1 || true
+  fi
+  if ! grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2>/dev/null; then
+    warn "当前内核不支持 BBR，已跳过加速设置。"
+    return 0
+  fi
+
+  cat > /etc/sysctl.d/99-bbr.conf <<'EOF'
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+EOF
+  sysctl -w net.core.default_qdisc=fq >/dev/null 2>&1 || true
+  sysctl -w net.ipv4.tcp_congestion_control=bbr >/dev/null 2>&1 || true
+  sysctl -p /etc/sysctl.d/99-bbr.conf >/dev/null 2>&1 || true
+  log "BBR 加速已开启。"
+}
+
 ensure_qrencode() {
   if command -v qrencode >/dev/null 2>&1; then
     return 0
@@ -520,6 +546,7 @@ show_menu() {
 
 do_install() {
   need_root
+  enable_bbr
   log "开始安装 VLESS + Reality 节点（Xray 内核）..."
 
   local xray_ver_choice xray_version
