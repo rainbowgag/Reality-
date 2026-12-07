@@ -156,7 +156,7 @@ get_sni_candidates() {
       echo "www.kfbg.org hk.science.museum www.hkmemory.hk www.mplus.org.hk"
       ;;
     *)
-      echo "lightnode.com inet.ws"
+      echo "sony.com inet.ws"
       ;;
   esac
 }

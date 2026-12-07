@@ -35,7 +35,7 @@ UUID、Reality 公私钥、Short ID、Fingerprint 等参数每次创建都会随
 | 马来西亚 | `iamm.org.my`、`www.royalselangor.com`、`museumvolunteersjmm.com`、`www.gamudaland.com.my` |
 | 台湾 | `beitoumuseum.org.tw`、`www.huashan1914.com`、`www.opentix.life`、`www.nmtl.gov.tw`、`www.ntm.gov.tw`、`www.ntmofa.gov.tw`、`www.nmp.gov.tw` |
 | 香港 | `www.kfbg.org`、`hk.science.museum`、`www.hkmemory.hk`、`www.mplus.org.hk` |
-| 其他国家/地区 | `lightnode.com`、`inet.ws` |
+| 其他国家/地区 | `sony.com`、`inet.ws` |
 
 ## 日常管理
 
